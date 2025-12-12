@@ -1,0 +1,186 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/meal_provider.dart';
+
+class MealDetailPage extends StatefulWidget {
+  final String mealId;
+
+  const MealDetailPage({Key? key, required this.mealId}) : super(key: key);
+
+  @override
+  State<MealDetailPage> createState() => _MealDetailPageState();
+}
+
+class _MealDetailPageState extends State<MealDetailPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<MealProvider>().getMealDetail(widget.mealId);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Consumer<MealProvider>(
+        builder: (context, provider, child) {
+          // Loading State
+          if (provider.isLoading) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          // Error State
+          if (provider.error != null) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text('Error: ${provider.error}'),
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Go Back'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          final meal = provider.selectedMeal;
+          if (meal == null) {
+            return const Center(child: Text('Meal not found'));
+          }
+
+          // Success State
+          return CustomScrollView(
+            slivers: [
+              // App Bar with Image
+              SliverAppBar(
+                expandedHeight: 300,
+                pinned: true,
+                flexibleSpace: FlexibleSpaceBar(
+                  title: Text(
+                    meal.strMeal,
+                    style: const TextStyle(
+                      shadows: [
+                        Shadow(
+                          offset: Offset(0, 1),
+                          blurRadius: 3.0,
+                          color: Colors.black,
+                        ),
+                      ],
+                    ),
+                  ),
+                  background: Image.network(
+                    meal.strMealThumb,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+
+              // Content
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Category & Area
+                      Row(
+                        children: [
+                          if (meal.strCategory != null)
+                            Chip(
+                              label: Text(meal.strCategory!),
+                              avatar: const Icon(Icons.category, size: 16),
+                            ),
+                          const SizedBox(width: 8),
+                          if (meal.strArea != null)
+                            Chip(
+                              label: Text(meal.strArea!),
+                              avatar: const Icon(Icons.public, size: 16),
+                            ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Ingredients
+                      const Text(
+                        'Ingredients',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...meal.ingredients.map((ingredient) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.circle,
+                                size: 8, color: Colors.orange),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${ingredient.measure} ${ingredient.name}',
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                          ],
+                        ),
+                      )),
+
+                      const SizedBox(height: 24),
+
+                      // Instructions
+                      const Text(
+                        'Instructions',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        meal.strInstructions ?? 'No instructions available',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 1.5,
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // YouTube Button
+                      if (meal.strYoutube != null)
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              // TODO: Open YouTube video
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Open YouTube video'),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.play_circle_outline),
+                            label: const Text('Watch on YouTube'),
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.all(16),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

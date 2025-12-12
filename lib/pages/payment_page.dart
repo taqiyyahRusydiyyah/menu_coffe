@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
-import '../models/coffee.dart';
+// Ganti dengan nama file model yang benar (asumsi: coffee_model.dart)
+import '../models/coffee_model.dart';
 
 class PaymentPage extends StatelessWidget {
   final List<Coffee> items;
   const PaymentPage({super.key, required this.items});
 
-  int get total =>
-      items.fold(0, (sum, item) => sum + item.price);
+  // 1. PERBAIKI TOTAL (Tipe double, Hapus Null Coalescing karena price wajib)
+  double get total =>
+      items.fold(0.0, (sum, item) => sum + item.price);
+  // Peringatan 'Dead Code' pada baris ini seharusnya hilang karena 'item.price'
+  // sudah dideklarasikan sebagai 'double' wajib di model Coffee.
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +33,16 @@ class PaymentPage extends StatelessWidget {
                     color: Colors.white,
                     margin: const EdgeInsets.symmetric(vertical: 8),
                     child: ListTile(
-                      leading: Image.asset(coffee.image, width: 60),
+                      // 2. PERBAIKI NAMA PROPERTI: Ganti 'coffee.image' menjadi 'coffee.imageUrl'
+                      // Karena gambarnya dari URL di data dummy, gunakan Image.network
+                      leading: Image.network(coffee.imageUrl, width: 60, fit: BoxFit.cover),
+
+                      // Nama dan Harga sudah pasti ada (required)
                       title: Text(coffee.name,
                           style: const TextStyle(fontWeight: FontWeight.bold)),
-                      trailing: Text('Rp${coffee.price}',
+
+                      // Format double (harga) ke string dengan 2 angka desimal
+                      trailing: Text('Rp${coffee.price.toStringAsFixed(2)}',
                           style: const TextStyle(color: Colors.brown)),
                     ),
                   );
@@ -40,8 +50,10 @@ class PaymentPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
+            // Format total
             Text(
-              "Total: Rp$total",
+              "Total: Rp${total.toStringAsFixed(2)}",
+              // Peringatan 'Dead Code' pada baris ini seharusnya hilang
               style: const TextStyle(
                   color: Colors.white,
                   fontSize: 20,
@@ -58,6 +70,7 @@ class PaymentPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(30)),
               ),
               onPressed: () {
+                // Di sini Anda bisa melakukan proses pembayaran/navigasi
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                     content: Text('Pembayaran berhasil!')));
               },

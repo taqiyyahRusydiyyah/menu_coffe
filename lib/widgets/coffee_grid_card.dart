@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/coffee.dart';
+// 1. PERBAIKI IMPORT: Ganti '../models/coffee.dart.backup' dengan nama file model yang benar
+import '../models/coffee_model.dart';
 
 class CoffeeGridCard extends StatefulWidget {
   final Coffee coffee;
@@ -61,6 +62,7 @@ class _CoffeeGridCardState extends State<CoffeeGridCard>
             borderRadius: BorderRadius.circular(10),
             boxShadow: [
               BoxShadow(
+                // PERINGATAN DEPRECATED: Sebaiknya ganti withOpacity dengan withAlpha atau fromRGBO jika ada waktu.
                 color: Colors.brown.withOpacity(0.15),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
@@ -74,11 +76,30 @@ class _CoffeeGridCardState extends State<CoffeeGridCard>
               ClipRRect(
                 borderRadius:
                 const BorderRadius.vertical(top: Radius.circular(10)),
-                child: Image.asset(
-                  widget.coffee.image,
+                // 2. PERBAIKI TAMPILAN GAMBAR:
+                //    - Ganti Image.asset menjadi Image.network
+                //    - Ganti widget.coffee.image menjadi widget.coffee.imageUrl
+                child: Image.network(
+                  widget.coffee.imageUrl,
                   height: 100,
                   width: double.infinity,
                   fit: BoxFit.cover,
+                  // Tambahkan loading builder untuk feedback visual
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      height: 100,
+                      color: Colors.grey[200],
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          value: loadingProgress.expectedTotalBytes != null
+                              ? loadingProgress.cumulativeBytesLoaded /
+                              loadingProgress.expectedTotalBytes!
+                              : null,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
               Padding(
@@ -98,8 +119,9 @@ class _CoffeeGridCardState extends State<CoffeeGridCard>
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    // 3. PERBAIKI FORMAT HARGA: Format double ke string
                     Text(
-                      'Rp${widget.coffee.price}',
+                      'Rp${widget.coffee.price.toStringAsFixed(0)}', // Gunakan 0 jika tidak ingin desimal
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -131,6 +153,7 @@ class _CoffeeGridCardState extends State<CoffeeGridCard>
                               color: Colors.white, size: 13),
                           SizedBox(width: 3),
                           Text(
+                            // 4. PERBAIKI TYPO 'Keranjang' (jika Anda ingin)
                             'Keranjang',
                             style: TextStyle(
                               color: Colors.white,

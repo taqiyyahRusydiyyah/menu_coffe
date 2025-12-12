@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "214283574308",
+    "project_id": "kopi-api-fb1e4",
+    "storage_bucket": "kopi-api-fb1e4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:214283574308:android:98392530b297608b2f0cb1",
+        "android_client_info": {
+          "package_name": "com.example.menu_coffe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-AIS6ZXS2dzmbgrGYBnTkx9qx30wkU2w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

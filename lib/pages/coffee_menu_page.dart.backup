@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/coffee_provider.dart';
+import '../models/coffee.dart.backup';
+import 'coffee_detail_page.dart.backup';
+
+class CoffeeMenuPage extends StatelessWidget {
+  const CoffeeMenuPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<CoffeeProvider>(context);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text("Menu Kopi")),
+      body: Column(
+        children: [
+          ElevatedButton(
+            onPressed: () {
+              provider.loadCoffees();
+            },
+            child: const Text("Muat Menu Kopi"),
+          ),
+
+          if (provider.loading)
+            const CircularProgressIndicator(),
+
+          Expanded(
+            child: ListView.builder(
+              itemCount: provider.coffees.length,
+              itemBuilder: (context, index) {
+                Coffee kopi = provider.coffees[index];
+                return ListTile(
+                  leading: Image.network(kopi.image, width: 60),
+                  title: Text(kopi.name),
+                  subtitle: Text("Rp ${kopi.price}"),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CoffeeDetailPage(coffee: kopi),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
